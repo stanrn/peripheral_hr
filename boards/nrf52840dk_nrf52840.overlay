@@ -1,0 +1,66 @@
+/ {
+    zephyr,user {
+        io-channels = <&adc 6>;
+        adc_res_bottom = <10000>;      // top resistor value in kOhm
+        adc_res_total = <13900>;    // total resistor value in kOhm     
+    };
+};
+
+&adc {
+	#address-cells = <1>;
+	#size-cells = <0>;
+	status = "okay";
+	channel@6 {
+		reg = <6>;
+		zephyr,gain = "ADC_GAIN_1_4";
+		zephyr,reference = "ADC_REF_INTERNAL";
+		zephyr,acquisition-time = <ADC_ACQ_TIME_DEFAULT>;
+		zephyr,input-positive = <NRF_SAADC_AIN6>; /* P0.30 for nRF52 change AIN6 to VDD for vdd measurement */
+		zephyr,resolution = <12>;
+	};
+};
+
+spibus: &spi1 {
+    compatible = "nordic,nrf-spim";
+    status = "okay";
+
+    cs-gpios = <&gpio0 2 GPIO_ACTIVE_LOW>,
+               <&gpio0 3 GPIO_ACTIVE_LOW>;
+
+    ads1299: ads1299@0 {
+        compatible = "spi-device";
+        reg = <0>;
+        spi-max-frequency = <1000000>;
+        label = "ADS1299";
+    };
+
+    sdcard: sdcard@1 {
+        compatible = "zephyr,sdhc-spi-slot";
+        reg = <1>;
+        spi-max-frequency = <4000000>;
+        label = "SD_CARD";
+    };
+};
+i2cbus: &i2c0 {
+    status = "okay";
+
+    maxm86161: max86161@57 {
+        compatible = "i2c-device";
+        reg = <0x57>;
+        label = "MAX86161";
+    };
+};
+
+&spi2 {
+    status = "disabled";
+};
+&spi0 {
+    status = "disabled";
+};
+&uart0 {
+    status = "disabled";
+};
+&i2c1 {
+    status = "disabled";
+};
+
